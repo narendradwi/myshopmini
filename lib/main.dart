@@ -8,205 +8,163 @@ class MyShopMiniApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: "MyShop Mini",
+      title: 'MyShop Mini',
       debugShowCheckedModeBanner: false,
-      themeMode: ThemeMode.system, // Auto Light/Dark mode
-      theme: ThemeData(
-        brightness: Brightness.light,
-        cardTheme: CardThemeData(
-          elevation: 4,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
-        ),
-      ),
-      darkTheme: ThemeData(
-        brightness: Brightness.dark,
-        cardTheme: CardThemeData(
-          elevation: 4,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
-        ),
-      ),
       home: HomeScreen(),
     );
   }
 }
 
-//
-// ───────────────── HOME SCREEN ─────────────────
-//
+// ======================= HOME SCREEN ============================
 class HomeScreen extends StatelessWidget {
   final List<Map<String, dynamic>> categories = [
-    {"name": "Makanan", "img": "assets/images/makanan.png"},
-    {"name": "Minuman", "img": "assets/images/minuman.png"},
-    {"name": "Elektronik", "img": "assets/images/elektronik.png"},
+    {"name": "Makanan", "icon": Icons.fastfood},
+    {"name": "Minuman", "icon": Icons.local_drink},
+    {"name": "Elektronik", "icon": Icons.devices},
   ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Stack(
+      appBar: AppBar(title: Text("MyShop Mini")),
+      body: Column(
         children: [
-          // Background blur
-          Container(
-            decoration: BoxDecoration(
-              image: DecorationImage(
-                image: AssetImage("assets/images/bg.png"),
-                fit: BoxFit.cover,
-              ),
-            ),
+          SizedBox(height: 20),
+          Text(
+            "Kategori",
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
           ),
-          Container(color: Colors.black.withOpacity(0.3)),
+          SizedBox(height: 20),
 
-          SafeArea(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(height: 20),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: Text(
-                    "MyShop Mini",
-                    style: TextStyle(
-                      fontSize: 32,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
+          // Row berisi Card kategori
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: categories.map((cat) {
+              return InkWell(
+                onTap: () {
+                  Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) =>
+                              ProductListScreen(category: cat["name"])));
+                },
+                child: Card(
+                  elevation: 4,
+                  child: Container(
+                    width: 90,
+                    height: 90,
+                    padding: EdgeInsets.all(10),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(cat["icon"], size: 35),
+                        SizedBox(height: 8),
+                        Text(cat["name"]),
+                      ],
                     ),
                   ),
                 ),
-
-                const SizedBox(height: 20),
-
-                // Kategori
-                Expanded(
-                  child: GridView.count(
-                    crossAxisCount: 2,
-                    childAspectRatio: 0.9,
-                    padding: EdgeInsets.all(20),
-                    children: categories.map((cat) {
-                      return InkWell(
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) =>
-                                  ProductListScreen(category: cat["name"]),
-                            ),
-                          );
-                        },
-                        child: Card(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Image.asset(cat["img"], width: 80),
-                              SizedBox(height: 10),
-                              Text(
-                                cat["name"],
-                                style: TextStyle(
-                                    fontSize: 18, fontWeight: FontWeight.bold),
-                              )
-                            ],
-                          ),
-                        ),
-                      );
-                    }).toList(),
-                  ),
-                ),
-              ],
-            ),
-          ),
+              );
+            }).toList(),
+          )
         ],
       ),
     );
   }
 }
 
-//
-// ───────────────── PRODUCT LIST ─────────────────
-//
+// ======================= PRODUCT LIST SCREEN ============================
+
 class ProductListScreen extends StatelessWidget {
   final String category;
 
   ProductListScreen({required this.category});
 
-  final List<Map<String, dynamic>> products = [
-    {"name": "Burger", "price": "25.000", "img": "assets/images/burger.png"},
-    {"name": "Pizza", "price": "45.000", "img": "assets/images/pizza.png"},
-    {"name": "Kopi Latte", "price": "18.000", "img": "assets/images/kopi.png"},
-  ];
+  // Dummy data
+  final Map<String, List<Map<String, dynamic>>> productData = {
+    "Makanan": [
+      {"name": "Burger", "price": "Rp 25.000", "icon": Icons.lunch_dining},
+      {"name": "Pizza", "price": "Rp 50.000", "icon": Icons.local_pizza},
+    ],
+    "Minuman": [
+      {"name": "Air Mineral", "price": "Rp 5.000", "icon": Icons.water},
+      {"name": "Kopi", "price": "Rp 15.000", "icon": Icons.coffee},
+    ],
+    "Elektronik": [
+      {"name": "Laptop", "price": "Rp 7.000.000", "icon": Icons.laptop},
+      {"name": "HP", "price": "Rp 3.000.000", "icon": Icons.smartphone},
+    ],
+  };
 
   @override
   Widget build(BuildContext context) {
+    final products = productData[category]!;
+
     return Scaffold(
       appBar: AppBar(title: Text(category)),
-      body: GridView.count(
-        crossAxisCount: 2,
-        padding: EdgeInsets.all(15),
-        childAspectRatio: 0.78,
-        children: products.map((p) {
-          return InkWell(
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => ProductDetailScreen(product: p),
-                ),
-              );
-            },
-            child: Card(
-              child: Column(
-                children: [
-                  Hero(
-                    tag: p["name"],
-                    child: Image.asset(p["img"], width: 100, height: 100),
+      body: Column(
+        children: [
+          SizedBox(height: 20),
+          Text(
+            "$category",
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+          ),
+          SizedBox(height: 20),
+
+          // Grid produk
+          Expanded(
+            child: GridView.count(
+              crossAxisCount: 2,
+              children: products.map((product) {
+                return InkWell(
+                  onTap: () {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) =>
+                                ProductDetailScreen(product: product)));
+                  },
+                  child: Card(
+                    elevation: 4,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(product["icon"], size: 40),
+                        Text(product["name"]),
+                        Text(product["price"]),
+                      ],
+                    ),
                   ),
-                  SizedBox(height: 10),
-                  Text(p["name"],
-                      style:
-                          TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                  Text("Rp ${p["price"]}",
-                      style: TextStyle(fontSize: 14, color: Colors.grey)),
-                ],
-              ),
+                );
+              }).toList(),
             ),
-          );
-        }).toList(),
+          )
+        ],
       ),
     );
   }
 }
 
-//
-// ───────────────── PRODUCT DETAIL ─────────────────
-//
+// ======================= PRODUCT DETAIL SCREEN ============================
+
 class ProductDetailScreen extends StatelessWidget {
-  final Map product;
+  final Map<String, dynamic> product;
 
   ProductDetailScreen({required this.product});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(),
+      appBar: AppBar(title: Text(product["name"])),
       body: Center(
         child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Hero(
-              tag: product["name"],
-              child:
-                  Image.asset(product["img"], width: 200, height: 200),
-            ),
+            Icon(product["icon"], size: 80),
             SizedBox(height: 20),
-            Text(
-              product["name"],
-              style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
-            ),
-            Text(
-              "Rp ${product["price"]}",
-              style: TextStyle(fontSize: 20, color: Colors.grey),
-            ),
+            Text(product["name"], style: TextStyle(fontSize: 24)),
+            SizedBox(height: 10),
+            Text(product["price"], style: TextStyle(fontSize: 20)),
           ],
         ),
       ),
